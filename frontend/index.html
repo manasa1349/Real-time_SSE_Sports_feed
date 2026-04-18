@@ -1,0 +1,612 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>The Score — Live</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,700;1,9..144,300;1,9..144,700&family=DM+Sans:wght@400;500&display=swap" rel="stylesheet">
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --ink: #1a1a18;
+  --ink2: #4a4a46;
+  --ink3: #8a8a84;
+  --paper: #f4f1ea;
+  --paper2: #ede9e0;
+  --paper3: #e1ddd3;
+  --rule: #c8c3b8;
+  --red: #b83228;
+  --green: #2d6a4f;
+  --blue: #1a3f6f;
+}
+
+html { font-size: 16px; }
+
+body {
+  background: var(--paper);
+  color: var(--ink);
+  font-family: 'DM Sans', sans-serif;
+  min-height: 100vh;
+}
+
+/* ── MASTHEAD ── */
+.masthead {
+  border-bottom: 3px double var(--ink);
+  padding: 20px 32px 16px;
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: end;
+}
+
+.masthead-meta {
+  font-family: 'DM Mono', monospace;
+  font-size: 9px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--ink3);
+  line-height: 1.8;
+}
+
+.title-block {
+  text-align: center;
+}
+
+.title-kicker {
+  font-family: 'DM Mono', monospace;
+  font-size: 9px;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--ink2);
+  margin-bottom: 6px;
+}
+
+.title-main {
+  font-family: 'Fraunces', serif;
+  font-size: 3.4rem;
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  line-height: 0.9;
+  color: var(--ink);
+}
+
+.title-main em {
+  font-weight: 300;
+  font-style: italic;
+}
+
+.masthead-right {
+  text-align: right;
+  font-family: 'DM Mono', monospace;
+  font-size: 9px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--ink3);
+  line-height: 1.8;
+}
+
+/* ── TICKER ── */
+.ticker-bar {
+  background: var(--ink);
+  color: #e8e4da;
+  padding: 8px 0;
+  display: flex;
+  align-items: center;
+  overflow: hidden;
+  gap: 0;
+}
+
+.ticker-flag {
+  background: var(--red);
+  color: #fff;
+  font-family: 'DM Mono', monospace;
+  font-size: 9px;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  padding: 0 14px;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  flex-shrink: 0;
+  margin-right: 16px;
+  min-height: 24px;
+}
+
+.ticker-track {
+  overflow: hidden;
+  flex: 1;
+  mask-image: linear-gradient(to right, transparent, black 5%, black 95%, transparent);
+}
+
+.ticker-tape {
+  display: inline-block;
+  white-space: nowrap;
+  font-family: 'DM Mono', monospace;
+  font-size: 10.5px;
+  letter-spacing: 0.04em;
+  animation: tape 28s linear infinite;
+}
+
+@keyframes tape { from{transform:translateX(0)} to{transform:translateX(-50%)} }
+
+.tsep { color: #555; margin: 0 20px; }
+
+/* ── SUBHEADER ── */
+.subheader {
+  border-bottom: 1px solid var(--rule);
+  padding: 9px 32px;
+  display: flex;
+  align-items: center;
+  gap: 0;
+}
+
+.sh-stat {
+  display: flex;
+  align-items: baseline;
+  gap: 5px;
+  padding: 0 20px;
+  border-right: 1px solid var(--rule);
+}
+
+.sh-stat:first-child { padding-left: 0; }
+
+.sh-num {
+  font-family: 'Fraunces', serif;
+  font-size: 1.05rem;
+  font-weight: 700;
+  color: var(--ink);
+}
+
+.sh-lbl {
+  font-family: 'DM Mono', monospace;
+  font-size: 9px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--ink3);
+}
+
+.conn-status {
+  margin-left: auto;
+  font-family: 'DM Mono', monospace;
+  font-size: 9px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  padding: 4px 10px;
+  border: 1px solid;
+  border-radius: 2px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  transition: color 0.25s, border-color 0.25s;
+}
+
+.cs-dot {
+  width: 5px; height: 5px;
+  border-radius: 50%;
+  background: currentColor;
+}
+
+.conn-status[data-status="connected"] { color: var(--green); border-color: var(--green); }
+.conn-status[data-status="connected"] .cs-dot { animation: blink 1.5s step-end infinite; }
+.conn-status[data-status="reconnecting"] { color: #9a6010; border-color: #9a6010; }
+.conn-status[data-status="disconnected"] { color: var(--red); border-color: var(--red); }
+
+@keyframes blink { 0%,100%{opacity:1} 55%{opacity:0.2} }
+
+/* ── LAYOUT ── */
+.wrap {
+  max-width: 1120px;
+  margin: 0 auto;
+  padding: 28px 32px 48px;
+}
+
+.col-header {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 18px;
+  padding-bottom: 6px;
+  border-bottom: 1px solid var(--ink);
+}
+
+.col-header h2 {
+  font-family: 'DM Mono', monospace;
+  font-size: 9px;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--ink2);
+}
+
+.col-header::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: var(--rule);
+}
+
+/* ── CARDS GRID ── */
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(310px, 1fr));
+  gap: 0;
+  border-top: 1px solid var(--rule);
+  border-left: 1px solid var(--rule);
+}
+
+.scorecard {
+  background: var(--paper);
+  border-right: 1px solid var(--rule);
+  border-bottom: 1px solid var(--rule);
+  position: relative;
+  overflow: hidden;
+  transition: background 0.12s;
+}
+
+.scorecard:hover { background: var(--paper2); }
+
+.card-top {
+  padding: 10px 14px 8px;
+  border-bottom: 1px solid var(--paper3);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.game-lbl {
+  font-family: 'DM Mono', monospace;
+  font-size: 8.5px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--ink3);
+  flex: 1;
+}
+
+.game-clock {
+  font-family: 'DM Mono', monospace;
+  font-size: 10px;
+  color: var(--red);
+  font-weight: 500;
+  letter-spacing: 0.06em;
+}
+
+.ev-badge {
+  font-family: 'DM Mono', monospace;
+  font-size: 8px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ink3);
+}
+
+/* score rows */
+.card-body {
+  padding: 14px 14px 10px;
+}
+
+.team-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  padding: 4px 0;
+}
+
+.team-row + .team-row {
+  border-top: 1px solid var(--paper3);
+  margin-top: 4px;
+  padding-top: 8px;
+}
+
+.t-name {
+  font-family: 'Fraunces', serif;
+  font-size: 1.1rem;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  color: var(--ink);
+}
+
+.t-score {
+  font-family: 'Fraunces', serif;
+  font-size: 2.1rem;
+  font-weight: 700;
+  letter-spacing: -0.04em;
+  color: var(--ink2);
+  transition: color 0.12s;
+  min-width: 52px;
+  text-align: right;
+  line-height: 1;
+}
+
+.t-score.lead { color: var(--ink); }
+.t-score.trail { color: var(--ink3); }
+
+.t-score.pop {
+  animation: pop 0.3s ease-out;
+}
+
+@keyframes pop {
+  0%   { color: var(--red); transform: scale(1.15); }
+  100% { transform: scale(1); }
+}
+
+/* narrow progress line */
+.card-foot {
+  padding: 8px 14px 12px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.f-lbl {
+  font-family: 'DM Mono', monospace;
+  font-size: 8px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--ink3);
+}
+
+.bar {
+  flex: 1;
+  height: 2px;
+  background: var(--paper3);
+  position: relative;
+}
+
+.bar-h {
+  position: absolute;
+  left: 0; top: 0; bottom: 0;
+  background: var(--blue);
+  transition: width 0.5s ease;
+}
+
+.bar-a {
+  position: absolute;
+  right: 0; top: 0; bottom: 0;
+  background: var(--rule);
+  transition: width 0.5s ease;
+}
+
+/* flash overlay */
+.card-wash {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: rgba(184, 50, 40, 0.04);
+  opacity: 0;
+}
+
+@keyframes wash { 0%{opacity:1} 100%{opacity:0} }
+
+/* empty */
+.empty-msg {
+  grid-column: 1/-1;
+  border-right: 1px solid var(--rule);
+  border-bottom: 1px solid var(--rule);
+  padding: 56px 24px;
+  text-align: center;
+}
+
+.empty-msg p {
+  font-family: 'Fraunces', serif;
+  font-style: italic;
+  font-weight: 300;
+  font-size: 1.1rem;
+  color: var(--ink3);
+}
+
+/* ── FOOTER ── */
+footer {
+  border-top: 1px solid var(--rule);
+  padding: 14px 32px;
+  display: flex;
+  justify-content: space-between;
+  font-family: 'DM Mono', monospace;
+  font-size: 9px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--ink3);
+}
+</style>
+</head>
+<body>
+
+<div class="masthead">
+  <div class="masthead-meta" id="meta-left">
+    Live Sports Feed<br>
+    Server-Sent Events
+  </div>
+  <div class="title-block">
+    <div class="title-kicker">Real · Time · Scores</div>
+    <div class="title-main">The <em>Score</em></div>
+  </div>
+  <div class="masthead-right" id="meta-right">
+    Edition No. 1<br>
+    <span id="datestamp"></span>
+  </div>
+</div>
+
+<div class="ticker-bar">
+  <div class="ticker-flag">Latest</div>
+  <div class="ticker-track">
+    <span class="ticker-tape" id="ticker">Awaiting scores&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Awaiting scores&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span>
+  </div>
+</div>
+
+<div class="subheader">
+  <div class="sh-stat">
+    <span class="sh-num" id="stat-clients">—</span>
+    <span class="sh-lbl">viewers</span>
+  </div>
+  <div class="sh-stat">
+    <span class="sh-num" id="stat-eps">—</span>
+    <span class="sh-lbl">ev/s</span>
+  </div>
+  <div class="sh-stat">
+    <span class="sh-num" id="stat-dropped">0</span>
+    <span class="sh-lbl">dropped</span>
+  </div>
+  <div class="sh-stat" style="border-right:none">
+    <span class="sh-num" id="ev-total">0</span>
+    <span class="sh-lbl">total events</span>
+  </div>
+  <div class="conn-status" data-testid="connection-status" data-status="disconnected" id="conn-status">
+    <div class="cs-dot"></div>
+    <span id="conn-lbl">Connecting</span>
+  </div>
+</div>
+
+<div class="wrap">
+  <div class="col-header"><h2>Tonight's games</h2></div>
+  <div class="grid" id="scoreboard">
+    <div class="empty-msg"><p>Waiting for first scores…</p></div>
+  </div>
+</div>
+
+<footer>
+  <span>SSE Sports Feed Multiplexer</span>
+  <span id="foot-ev">0 events received</span>
+</footer>
+
+<script>
+const GAMES = ['game-01','game-02','game-03','game-04','game-05'];
+const state = {};
+let evTotal = 0;
+let tickerParts = [];
+
+// datestamp
+const d = new Date();
+document.getElementById('datestamp').textContent =
+  d.toLocaleDateString('en-US', {weekday:'short', month:'short', day:'numeric'}).toUpperCase();
+
+function setStatus(s) {
+  const el = document.getElementById('conn-status');
+  document.getElementById('conn-lbl').textContent =
+    ({connected:'Live', reconnecting:'Reconnecting…', disconnected:'Offline'})[s] || s;
+  el.dataset.status = s;
+}
+
+function rebuildTicker() {
+  if (!tickerParts.length) return;
+  const seg = tickerParts.join('<span class="tsep">/</span>');
+  const doubled = seg + '<span class="tsep" style="margin:0 40px"></span>' + seg;
+  document.getElementById('ticker').innerHTML = doubled;
+}
+
+function renderCard(data) {
+  const id = data.game_id;
+  const prev = state[id];
+  state[id] = data;
+  evTotal++;
+  document.getElementById('ev-total').textContent = evTotal.toLocaleString();
+  document.getElementById('foot-ev').textContent = evTotal.toLocaleString() + ' events received';
+
+  // ticker update
+  const tag = id.replace('game-0', 'G');
+  tickerParts = tickerParts.filter(t => !t.startsWith(tag));
+  tickerParts.unshift(`${tag}&nbsp;${data.home_team}&nbsp;${data.home_score}–${data.away_score}&nbsp;${data.away_team}`);
+  if (tickerParts.length > 6) tickerParts.pop();
+  rebuildTicker();
+
+  const board = document.getElementById('scoreboard');
+  let card = document.querySelector(`[data-testid="scorecard-${id}"]`);
+  const isNew = !card;
+
+  if (isNew) {
+    board.querySelector('.empty-msg')?.remove();
+    card = document.createElement('div');
+    card.className = 'scorecard';
+    card.dataset.testid = `scorecard-${id}`;
+    card.innerHTML = `
+      <div class="card-wash" id="wash-${id}"></div>
+      <div class="card-top">
+        <span class="game-lbl">${id}</span>
+        <span class="game-clock" id="clk-${id}">—</span>
+        <span class="ev-badge" id="evb-${id}">—</span>
+      </div>
+      <div class="card-body">
+        <div class="team-row">
+          <span class="t-name">${data.home_team}</span>
+          <span class="t-score" data-testid="score-home-${id}" id="score-home-${id}">0</span>
+        </div>
+        <div class="team-row">
+          <span class="t-name">${data.away_team}</span>
+          <span class="t-score" data-testid="score-away-${id}" id="score-away-${id}">0</span>
+        </div>
+      </div>
+      <div class="card-foot">
+        <span class="f-lbl">${data.home_team.slice(0,3).toUpperCase()}</span>
+        <div class="bar">
+          <div class="bar-h" id="bh-${id}" style="width:50%"></div>
+          <div class="bar-a" id="ba-${id}" style="width:50%"></div>
+        </div>
+        <span class="f-lbl">${data.away_team.slice(0,3).toUpperCase()}</span>
+      </div>
+    `;
+    board.appendChild(card);
+  }
+
+  document.getElementById(`clk-${id}`).textContent = data.game_clock;
+  document.getElementById(`evb-${id}`).textContent = data.event_type.replace(/_/g, ' ');
+
+  const hEl = document.getElementById(`score-home-${id}`);
+  const aEl = document.getElementById(`score-away-${id}`);
+  let changed = false;
+
+  if (!isNew && data.home_score !== prev?.home_score) {
+    hEl.classList.remove('pop'); void hEl.offsetWidth; hEl.classList.add('pop');
+    changed = true;
+  }
+  if (!isNew && data.away_score !== prev?.away_score) {
+    aEl.classList.remove('pop'); void aEl.offsetWidth; aEl.classList.add('pop');
+    changed = true;
+  }
+
+  hEl.textContent = data.home_score;
+  aEl.textContent = data.away_score;
+
+  if (data.home_score === data.away_score) {
+    hEl.className = 't-score'; aEl.className = 't-score';
+  } else {
+    hEl.className = 't-score ' + (data.home_score > data.away_score ? 'lead' : 'trail');
+    aEl.className = 't-score ' + (data.away_score > data.home_score ? 'lead' : 'trail');
+  }
+  hEl.dataset.testid = `score-home-${id}`;
+  aEl.dataset.testid = `score-away-${id}`;
+
+  const tot = data.home_score + data.away_score;
+  const hp = tot ? Math.round(data.home_score / tot * 100) : 50;
+  document.getElementById(`bh-${id}`).style.width = hp + '%';
+  document.getElementById(`ba-${id}`).style.width = (100 - hp) + '%';
+
+  if (!isNew && changed) {
+    const w = document.getElementById(`wash-${id}`);
+    w.style.animation = 'none'; void w.offsetWidth;
+    w.style.animation = 'wash 0.4s ease-out forwards';
+  }
+}
+
+// SSE
+let es;
+
+function connect() {
+  if (es) es.close();
+  es = new EventSource(`/events?games=${GAMES.join(',')}`);
+  es.onopen = () => setStatus('connected');
+  es.onerror = () => setStatus(es.readyState === EventSource.CONNECTING ? 'reconnecting' : 'disconnected');
+  es.addEventListener('score_update',  e => { try { renderCard(JSON.parse(e.data)); } catch {} });
+  es.addEventListener('initial_state', e => { try { renderCard(JSON.parse(e.data)); } catch {} });
+}
+
+function pollStats() {
+  fetch('/stats').then(r => r.json()).then(d => {
+    document.getElementById('stat-clients').textContent = d.connected_clients ?? '—';
+    document.getElementById('stat-eps').textContent = (+d.events_per_second || 0).toFixed(1);
+    document.getElementById('stat-dropped').textContent = d.total_dropped_events ?? 0;
+  }).catch(() => {});
+}
+
+connect();
+pollStats();
+setInterval(pollStats, 3000);
+</script>
+</body>
+</html>
